@@ -5,6 +5,18 @@
         <img src="/secure-icon.png" alt="icon" width="20%" />
       </h1>
       <h2>Login</h2>
+
+      <hr />
+<a href="/auth/github" class="btn btn-dark btn-block">
+  Login with GitHub
+</a>
+
+
+      <% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+
       <form action="/auth/login" method="POST">
         <div class="form-group">
           <label for="email">Email</label>

@@ -1,44 +1,47 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { getUserByEmailIdAndPassword, getUserById} from "../../controllers/userController";
-import { PassportStrategy } from '../../interfaces/index';
+import {
+  getUserByEmailIdAndPassword,
+  getUserById,
+} from "../../controllers/userController";
+import { PassportStrategy } from "../../interfaces/index";
+import type { DatabaseUser } from "../../models/userModel";
 
 const localStrategy = new LocalStrategy(
   {
     usernameField: "email",
     passwordField: "password",
   },
-  (email, password, done) => {
-    const user = getUserByEmailIdAndPassword(email, password);
-    return user
-      ? done(null, user)
-      : done(null, false, {
-          message: "Your login details are not valid. Please try again",
-        });
+  (email: string, password: string, done) => {
+    try {
+      const user = getUserByEmailIdAndPassword(email, password);
+
+      if (user) {
+        return done(null, user);
+      }
+
+      return done(null, false, { message: "Password is incorrect" });
+    } catch (err: any) {
+      return done(null, false, { message: err?.message ?? "Login failed" });
+    }
   }
 );
 
-/*
-FIX ME (types) 😭
-*/
-passport.serializeUser(function (user: any, done: any) {
-  done(null, user.id);
+passport.serializeUser((user, done) => {
+  const u = user as DatabaseUser;
+  done(null, u.id);
 });
 
-/*
-FIX ME (types) 😭
-*/
-passport.deserializeUser(function (id: any, done: any) {
-  let user = getUserById(id);
-  if (user) {
-    done(null, user);
-  } else {
-    done({ message: "User not found" }, null);
-  }
+passport.deserializeUser((id, done) => {
+  const userId = typeof id === "string" ? Number(id) : (id as number);
+  const user = getUserById(userId);
+
+  if (user) return done(null, user);
+  return done(null, false);
 });
 
 const passportLocalStrategy: PassportStrategy = {
-  name: 'local',
+  name: "local",
   strategy: localStrategy,
 };
 

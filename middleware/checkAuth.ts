@@ -1,19 +1,44 @@
-/*
-FIX ME (types) 😭
-*/
-export const ensureAuthenticated = (req: any, res: any, next: any) => {
+import type { Request, Response, NextFunction } from "express";
+import type { DatabaseUser } from "../models/userModel";
+
+export const forwardAuthenticated = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  if (!req.isAuthenticated()) {
+    return next();
+  }
+  res.redirect("/dashboard");
+};
+
+export const ensureAuthenticated = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
   if (req.isAuthenticated()) {
     return next();
   }
   res.redirect("/auth/login");
-}
+};
 
-/*
-FIX ME (types) 😭
-*/
-export const forwardAuthenticated = (req: any, res: any, next: any) => {
-    if (!req.isAuthenticated()) {
-      return next();
-    }
-    res.redirect("/dashboard");
-}
+export const isAdmin = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  const user = req.user as DatabaseUser | undefined;
+
+  if (!user) {
+    res.redirect("/auth/login");
+    return;
+  }
+
+  if (user.role !== "admin") {
+    res.status(403).send("Admins only");
+    return;
+  }
+
+  next();
+};

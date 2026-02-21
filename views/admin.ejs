@@ -1,0 +1,27 @@
+<div style="text-align:center; margin-top:40px;">
+  <h1>Admin Dashboard</h1>
+  <p>Welcome <%= user?.name %></p>
+
+  <p style="margin-top:30px; font-weight:bold;">Current Active Sessions:</p>
+
+  <% if (!sessions || sessions.length === 0) { %>
+    <p>No active sessions found.</p>
+  <% } else { %>
+    <% sessions.forEach(s => { %>
+      <div style="margin:18px 0;">
+        <div>SessionID: <%= s.sessionId %></div>
+        <div>UserID: <%= s.userId %></div>
+
+        <form method="POST" action="/admin/revoke/<%= s.sessionId %>" style="margin-top:6px;">
+          <button type="submit" style="background:none; border:none; color:blue; cursor:pointer; padding:0;">
+            Revoke Session
+          </button>
+        </form>
+      </div>
+    <% }) %>
+  <% } %>
+
+  <p style="margin-top:35px;">
+    <a href="/dashboard">Back to Dashboard</a>
+  </p>
+</div>
